@@ -12,6 +12,7 @@ import aiohttp
 import uvicorn
 from fastapi import Depends, FastAPI, HTTPException, Path, Query, Security, status
 from fastapi.security import APIKeyHeader
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, RedirectResponse
 from pydantic import BaseModel
 from sqlalchemy import func
@@ -20,6 +21,12 @@ from sqlmodel import Session, SQLModel, select
 from database import engine
 from haloclient import get_client
 from models import Match, Player
+from stats_utils import (
+    TARGET_KILLS,
+    duration_to_seconds,
+    kills_per_minute,
+    player_kills_from_raw,
+)
 
 import json # Make sure this is imported!
 import updater
@@ -183,6 +190,16 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="Halo Aim Trainer Match Importer", lifespan=lifespan)
 
+# Read-only API endpoints may be called from anywhere (e.g. an OBS browser
+# source overlay). Only GET is allowed cross-origin; write endpoints still
+# require the X-API-Key header.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["GET"],
+    allow_headers=["*"],
+)
+
 # ---------------------------------------------------------------------------
 # Request / Response schemas
 # ---------------------------------------------------------------------------
@@ -206,6 +223,31 @@ class LeaderboardEntry(BaseModel):
     gamertag: str
     duration: str
     played_at: datetime
+    duration_seconds: Optional[float] = None
+
+class RunOut(BaseModel):
+    match_id: str
+    duration: str
+    duration_seconds: Optional[float]
+    kills: Optional[int]
+    kills_per_minute: Optional[float]
+    played_at: datetime
+
+class PlayerBestOut(BaseModel):
+    gamertag: str
+    rank: Optional[int]
+    target_kills: int
+    best: RunOut
+
+class PlayerStatsOut(BaseModel):
+    gamertag: str
+    rank: Optional[int]
+    target_kills: int
+    valid_runs: int
+    best: Optional[RunOut]
+    average_duration_seconds: Optional[float]
+    average_kills_per_minute: Optional[float]
+    recent: list[RunOut]
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -223,6 +265,43 @@ def _player_out(db: Session, player: Player) -> PlayerOut:
             for m in matches
         ],
     )
+
+def _run_out(match: Match, player: Player) -> RunOut:
+    seconds = duration_to_seconds(match.duration)
+    kills = player_kills_from_raw(match.raw_match_stats, player.xuid)
+    return RunOut(
+        match_id=match.match_id,
+        duration=match.duration,
+        duration_seconds=seconds,
+        kills=kills,
+        kills_per_minute=kills_per_minute(kills, seconds),
+        played_at=match.played_at,
+    )
+
+def _get_player_or_404(db: Session, gamertag: str) -> Player:
+    player = db.exec(select(Player).where(Player.gamertag.ilike(gamertag))).first()
+    if not player:
+        raise HTTPException(status_code=404, detail=f"Player '{gamertag}' not found in database.")
+    return player
+
+def _valid_runs(db: Session, player: Player) -> list[RunOut]:
+    """All valid runs for *player*, newest first."""
+    matches = db.exec(
+        select(Match)
+        .where(Match.player_id == player.id, Match.is_valid == True)
+        .order_by(Match.played_at.desc())
+    ).all()
+    return [_run_out(m, player) for m in matches]
+
+def _best_run(runs: list[RunOut]) -> Optional[RunOut]:
+    timed = [r for r in runs if r.duration_seconds is not None]
+    return min(timed, key=lambda r: r.duration_seconds) if timed else None
+
+def _leaderboard_rank(gamertag: str) -> Optional[int]:
+    for entry in get_leaderboard():
+        if entry.gamertag.lower() == gamertag.lower():
+            return entry.rank
+    return None
 
 # ---------------------------------------------------------------------------
 # Endpoints
@@ -412,6 +491,7 @@ def get_leaderboard():
             gamertag=player.gamertag,
             duration=match.duration,
             played_at=match.played_at,
+            duration_seconds=duration_to_seconds(match.duration),
         )
         for rank, (match, player) in enumerate(results, start=1)
     ]
@@ -419,6 +499,54 @@ def get_leaderboard():
     _leaderboard_cache["data"] = leaderboard
     _leaderboard_cache["expires_at"] = now + _LEADERBOARD_CACHE_TTL
     return leaderboard
+
+@app.get("/api/players/{gamertag}/best", response_model=PlayerBestOut)
+def get_player_best(gamertag: str = Path(..., description="Gamertag (case-insensitive)")):
+    """The player's personal best run: time to 100 kills, kills/min and leaderboard rank."""
+    with Session(engine) as db:
+        player = _get_player_or_404(db, gamertag)
+        best = _best_run(_valid_runs(db, player))
+        if best is None:
+            raise HTTPException(status_code=404, detail=f"Player '{player.gamertag}' has no valid runs yet.")
+        name = player.gamertag
+    return PlayerBestOut(
+        gamertag=name,
+        rank=_leaderboard_rank(name),
+        target_kills=TARGET_KILLS,
+        best=best,
+    )
+
+@app.get("/api/players/{gamertag}/stats", response_model=PlayerStatsOut)
+def get_player_stats(
+    gamertag: str = Path(..., description="Gamertag (case-insensitive)"),
+    recent: int = Query(10, ge=0, le=100, description="How many recent runs to include"),
+):
+    """Summary of all the player's valid runs: best, averages and the most recent runs."""
+    with Session(engine) as db:
+        player = _get_player_or_404(db, gamertag)
+        runs = _valid_runs(db, player)
+        name = player.gamertag
+
+    durations = [r.duration_seconds for r in runs if r.duration_seconds is not None]
+    kpms = [r.kills_per_minute for r in runs if r.kills_per_minute is not None]
+    return PlayerStatsOut(
+        gamertag=name,
+        rank=_leaderboard_rank(name),
+        target_kills=TARGET_KILLS,
+        valid_runs=len(runs),
+        best=_best_run(runs),
+        average_duration_seconds=round(sum(durations) / len(durations), 3) if durations else None,
+        average_kills_per_minute=round(sum(kpms) / len(kpms), 3) if kpms else None,
+        recent=runs[:recent],
+    )
+
+@app.get("/api/records/best", response_model=PlayerBestOut)
+def get_world_record():
+    """The fastest valid run of any player (leaderboard #1)."""
+    board = get_leaderboard()
+    if not board:
+        raise HTTPException(status_code=404, detail="No valid runs yet.")
+    return get_player_best(board[0].gamertag)
 
 @app.get("/players/{gamertag}/history/live", dependencies=[Depends(verify_api_key)])
 async def fetch_live_match_history(gamertag: str):

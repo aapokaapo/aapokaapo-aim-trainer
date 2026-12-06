@@ -86,6 +86,9 @@ curl -X POST https://aimtrainer.aapokaapostats.site/api/debug/force-update \
 |---|---|---|
 | `GET` | `/` | Leaderboard page |
 | `GET` | `/api/leaderboard` | JSON leaderboard (top 100) |
+| `GET` | `/api/players/{gamertag}/best` | Player's personal best: time, seconds, kills/min, rank |
+| `GET` | `/api/players/{gamertag}/stats` | Player summary: best, averages, recent runs (`?recent=10`) |
+| `GET` | `/api/records/best` | Fastest run of any player (leaderboard #1) |
 | `GET` | `/api/status` | Last background sync timestamp |
 | `GET` | `/auth/microsoft/login` | Start Xbox OAuth flow |
 | `GET` | `/auth/microsoft/callback` | OAuth callback (handled automatically) |
@@ -96,6 +99,34 @@ curl -X POST https://aimtrainer.aapokaapostats.site/api/debug/force-update \
 | `POST` | `/api/debug/force-update` | Force an immediate sync cycle |
 | `POST` | `/api/debug/revalidate-matches` | Re-run validation on all stored matches |
 
+### Stats API (for overlays)
+
+The `GET /api/...` endpoints are public and send CORS headers, so they can be
+called from an OBS browser source or any other overlay. Gamertags are
+case-insensitive.
+
+```bash
+curl https://aimtrainer.aapokaapostats.site/api/players/AapoKaapo/best
+```
+
+```json
+{
+  "gamertag": "AapoKaapo",
+  "rank": 1,
+  "target_kills": 100,
+  "best": {
+    "match_id": "…",
+    "duration": "0:03:20.500000",
+    "duration_seconds": 200.5,
+    "kills": 100,
+    "kills_per_minute": 29.925,
+    "played_at": "2026-01-01T12:00:00Z"
+  }
+}
+```
+
+A player with no valid runs (or an unknown gamertag) returns `404`.
+
 ## Project Structure
 
 ```
@@ -104,6 +135,7 @@ aapokaapo-aim-trainer/
 ├── updater.py        # Background match sync task
 ├── haloclient.py     # Halo Infinite API client factory (spnkr wrapper)
 ├── models.py         # SQLModel ORM models (Player, Match)
+├── stats_utils.py    # Duration parsing and kills/min helpers for the stats API
 ├── database.py       # Database engine setup
 ├── leaderboard.html  # Frontend leaderboard page
 ├── index.html        # Add-player page (legacy)
