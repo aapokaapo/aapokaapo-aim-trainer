@@ -233,6 +233,16 @@ async def serve_frontend():
     """Serves the leaderboard as the index page."""
     return FileResponse("leaderboard.html")
 
+@app.get("/styles.css", response_class=FileResponse)
+async def serve_stylesheet():
+    """Serves the shared Halo Finland-inspired stylesheet."""
+    return FileResponse("styles.css", media_type="text/css")
+
+@app.get("/halofin-logo.png", response_class=FileResponse)
+async def serve_halofin_logo():
+    """Serves the Halo Finland logo used by the shared header."""
+    return FileResponse("halofin-logo.png", media_type="image/png")
+
 @app.get("/api/status")
 async def get_system_status():
     """Returns the last time the background worker finished a cycle."""

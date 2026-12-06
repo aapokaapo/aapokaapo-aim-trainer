@@ -3,107 +3,69 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#000000">
     <title>Halo Tracker - Add Player</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #121212;
-            color: #ffffff;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            margin: 0;
-        }
-        .container {
-            background-color: #1e1e1e;
-            padding: 30px;
-            border-radius: 8px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
-            text-align: center;
-            width: 300px;
-        }
-        input[type="text"] {
-            width: 100%;
-            padding: 10px;
-            margin: 10px 0;
-            border: 1px solid #333;
-            border-radius: 4px;
-            background-color: #2a2a2a;
-            color: white;
-            box-sizing: border-box;
-        }
-        button {
-            width: 100%;
-            padding: 10px;
-            background-color: #0078d7; /* Xbox Blue */
-            color: white;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-            font-weight: bold;
-        }
-        button:hover {
-            background-color: #005a9e;
-        }
-        #status {
-            margin-top: 15px;
-            font-size: 14px;
-            min-height: 20px;
-        }
-        .success { color: #4caf50; }
-        .error { color: #f44336; }
-    </style>
+    <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
+    <header>
+        <div class="container">
+            <a class="brand" href="https://halofin.land" target="_blank" rel="noopener noreferrer" aria-label="Halo Finland home">
+                <img class="brand-logo" src="/halofin-logo.png" alt="Halo Finland logo">
+                <span>
+                    <span class="title">Halo Finland</span>
+                    <span class="subtitle">Your home for competitive Halo esports in Finland</span>
+                </span>
+            </a>
+            <a class="header-link" href="https://halofin.land" target="_blank" rel="noopener noreferrer">halofin.land</a>
+        </div>
+    </header>
 
-    <div class="container">
-        <h2>Add Halo Player</h2>
-        <input type="text" id="gamertag" placeholder="Enter Xbox Gamertag">
-        <button onclick="submitPlayer()">Fetch & Add Player</button>
-        <div id="status"></div>
-    </div>
+    <main class="centered-main">
+        <section class="card add-player-card" aria-labelledby="add-player-title">
+            <h1 id="add-player-title">Add Halo Player</h1>
+            <p class="intro">Enter an Xbox Gamertag to fetch the profile and add it to the Aim Trainer tracker.</p>
+            <div class="add-player-form">
+                <input type="text" id="gamertag" placeholder="Enter Xbox Gamertag" autocomplete="off">
+                <button class="btn" type="button" onclick="submitPlayer()">Fetch &amp; Add Player</button>
+            </div>
+            <div id="status" aria-live="polite"></div>
+        </section>
+    </main>
 
     <script>
         async function submitPlayer() {
             const gamertagInput = document.getElementById('gamertag').value.trim();
             const statusDiv = document.getElementById('status');
-            
+
             if (!gamertagInput) {
-                statusDiv.innerText = "Please enter a gamertag.";
-                statusDiv.className = "error";
+                statusDiv.innerText = 'Please enter a gamertag.';
+                statusDiv.className = 'error';
                 return;
             }
 
-            // Reset UI for loading
-            statusDiv.innerText = "Searching Xbox Live & adding to DB...";
-            statusDiv.className = "";
+            statusDiv.innerText = 'Searching Xbox Live & adding to DB...';
+            statusDiv.className = '';
 
             try {
-                // Ensure your FastAPI server is running on port 8045!
                 const response = await fetch('/players/', {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    // Send the data exactly how our Pydantic model expects it
-                    body: JSON.stringify({ gamertag: gamertagInput }) 
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ gamertag: gamertagInput })
                 });
 
                 const data = await response.json();
-
                 if (response.ok) {
                     statusDiv.innerText = `Success! Added ${data.gamertag} (XUID: ${data.xuid})`;
-                    statusDiv.className = "success";
-                    document.getElementById('gamertag').value = ''; // clear input
+                    statusDiv.className = 'success';
+                    document.getElementById('gamertag').value = '';
                 } else {
-                    // API returned an error (e.g. 400 or 404)
                     statusDiv.innerText = `Error: ${data.detail}`;
-                    statusDiv.className = "error";
+                    statusDiv.className = 'error';
                 }
             } catch (error) {
-                statusDiv.innerText = "Network error. Is your FastAPI server running?";
-                statusDiv.className = "error";
+                statusDiv.innerText = 'Network error. Is your FastAPI server running?';
+                statusDiv.className = 'error';
             }
         }
     </script>

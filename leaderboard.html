@@ -3,251 +3,107 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#000000">
     <title>AapoKaapo Aim Trainer Leaderboard</title>
-    <style>
-        * { box-sizing: border-box; }
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #121212;
-            color: #ffffff;
-            display: flex;
-            flex-direction: column; /* Changed to column to stack containers */
-            align-items: stretch;   /* Stretch fills the content box, respecting body padding */
-            padding: 50px 12px;
-            margin: 0;
-            overflow-x: hidden;
-        }
-        .container {
-            background-color: #1e1e1e;
-            padding: 30px;
-            border-radius: 8px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
-            width: 100%;
-            max-width: 860px;
-            min-width: 0;
-            overflow-wrap: break-word;
-            word-break: break-word;
-            margin: 0 auto 20px; /* auto left/right centers the container on wide screens */
-        }
-        h2 { text-align: center; margin-top: 0; }
-        
-        input[type="text"] {
-            width: 100%;
-            padding: 12px;
-            margin-bottom: 20px;
-            border: 1px solid #333;
-            border-radius: 4px;
-            background-color: #2a2a2a;
-            color: white;
-            box-sizing: border-box;
-            font-size: 16px;
-        }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            table-layout: fixed;
-        }
-        
-        th, td {
-            padding: 12px;
-            text-align: left;
-            border-bottom: 1px solid #333;
-        }
-        
-        th { 
-            background-color: #2a2a2a; 
-        }
-        
-        tr:hover { 
-            background-color: #333; 
-        }
-        
-        /* --- NEW: Define specific column widths --- */
-        th:nth-child(1) { width: 12%; } /* Rank: Small */
-        th:nth-child(2) { width: 43%; } /* Gamertag: Largest */
-        th:nth-child(3) { width: 20%; } /* Best Time */
-        th:nth-child(4) { width: 25%; } /* Date & Time */
-    
-        /* --- NEW: Prevent Gamertag from breaking into multiple lines --- */
-        td:nth-child(2) {
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis; /* Adds '...' if the name exceeds the large width */
-        }
-    
-        /* Rank Colors */
-        .rank-1 { color: #ffd700; font-weight: bold; } /* Gold */
-        .rank-2 { color: #c0c0c0; font-weight: bold; } /* Silver */
-        .rank-3 { color: #cd7f32; font-weight: bold; } /* Bronze */
-
-        .header-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 12px;
-            margin-bottom: 20px;
-        }
-        .header-row h2 { margin: 0; }
-
-        .btn-add-player {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 10px 18px;
-            background-color: #0078d7;
-            color: white;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 14px;
-            font-weight: bold;
-            text-decoration: none;
-        }
-        .btn-add-player:hover { background-color: #005a9e; }
-
-        .flash {
-            padding: 12px 16px;
-            border-radius: 4px;
-            margin-bottom: 16px;
-            font-size: 14px;
-            text-align: center;
-        }
-        .flash.success { background-color: #1b5e20; color: #a5d6a7; }
-        .flash.error   { background-color: #b71c1c; color: #ef9a9a; }
-
-        /* Instructions Section */
-        .instructions {
-            background-color: #252525;
-            padding: 20px;
-            border-radius: 6px;
-            border-left: 4px solid #4CAF50;
-        }
-        .instructions h3 { margin-top: 0; color: #4CAF50; }
-        .instructions a { color: #64B5F6; text-decoration: none; }
-        .instructions a:hover { text-decoration: underline; }
-        .instructions ol { line-height: 1.6; padding-left: 20px; }
-        .auto-track-note {
-            margin-top: 15px;
-            padding: 10px;
-            background-color: rgba(76, 175, 80, 0.1);
-            border-radius: 4px;
-            font-size: 0.95em;
-        }
-        .shared-games-note {
-            margin-top: 15px;
-            padding: 10px;
-            background-color: rgba(255, 215, 80, 0.1);
-            border-radius: 4px;
-            font-size: 0.95em;
-        }
-        .leaderboard-footer {
-            margin-top: 20px;
-            padding-top: 12px;
-            border-top: 1px solid #333;
-            text-align: center;
-            color: #888;
-            font-size: 0.85em;
-        }
-        .footer {
-            align-items: center;
-            margin: 0 auto 20px;
-        }
-        @media (max-width: 600px) {
-            body {
-                padding: 20px 12px;
-            }
-            .container {
-                padding: 16px;
-            }
-            th, td {
-                padding: 8px 6px;
-                font-size: 0.85em;
-            }
-        }
-    </style>
+    <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-
-    <div class="container">
-        <div class="header-row">
-            <h2>AapoKaapo Aim Trainer Leaderboard</h2>
-            <a href="/auth/microsoft/login" class="btn-add-player">
-                &#43; Register to Leaderboard
+    <header>
+        <div class="container">
+            <a class="brand" href="https://halofin.land" target="_blank" rel="noopener noreferrer" aria-label="Halo Finland home">
+                <img class="brand-logo" src="/halofin-logo.png" alt="Halo Finland logo">
+                <span>
+                    <span class="title">Halo Finland</span>
+                    <span class="subtitle">Your home for competitive Halo esports in Finland</span>
+                </span>
             </a>
+            <a class="header-link" href="https://halofin.land" target="_blank" rel="noopener noreferrer">halofin.land</a>
         </div>
+    </header>
 
-        <div id="flash"></div>
+    <main>
+        <section class="hero" aria-labelledby="page-title">
+            <h1 id="page-title">Aim Trainer Leaderboard</h1>
+            <p class="tagline">Race to 100 kills in the AapoKaapo Aim Trainer and compare your best time with the community.</p>
+        </section>
 
-        <input type="text" id="searchInput" onkeyup="filterTable()" placeholder="Search for a gamertag...">
-        
-        <table id="leaderboardTable">
-            <thead>
-                <tr>
-                    <th>Rank</th>
-                    <th>Gamertag</th>
-                    <th>Best Time</th>
-                    <th>Date &amp; Time Achieved</th>
-                </tr>
-            </thead>
-            <tbody id="leaderboardBody">
-                <tr><td colspan="4" style="text-align: center;">Loading data...</td></tr>
-            </tbody>
-        </table>
+        <section class="card" aria-labelledby="leaderboard-heading">
+            <div class="card-heading">
+                <div class="card-heading-copy">
+                    <h2 id="leaderboard-heading">Leaderboard</h2>
+                    <p>Your fastest valid run is shown automatically after registration.</p>
+                </div>
+                <a href="/auth/microsoft/login" class="btn">+ Register to Leaderboard</a>
+            </div>
 
-        <footer class="leaderboard-footer">
-            <p id="lastUpdated">Last updated: Loading...</p>
-        </footer>
-    </div>
+            <div id="flash"></div>
 
-    <div class="container">
-        <div class="instructions">
-            <h3>How to Participate</h3>
+            <div class="input-wrap">
+                <svg class="search-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/>
+                    <path d="m16.5 16.5 4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                <input type="text" id="searchInput" onkeyup="filterTable()" placeholder="Search for a gamertag..." aria-label="Search leaderboard by gamertag">
+            </div>
+
+            <div class="table-scroll">
+                <table id="leaderboardTable">
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Gamertag</th>
+                            <th>Best Time</th>
+                            <th>Date &amp; Time Achieved</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leaderboardBody">
+                        <tr><td colspan="4" style="text-align:center;color:var(--muted);">Loading data...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <footer class="leaderboard-footer">
+                <p id="lastUpdated">Last updated: Loading...</p>
+            </footer>
+        </section>
+
+        <section class="card instructions" aria-labelledby="participate-heading">
+            <h2 id="participate-heading">How to Participate</h2>
             <ol>
-                <li>Register to Leaderboard</li>
-                <li>Bookmark the official game mode: <a href="https://www.halowaypoint.com/halo-infinite/ugc/modes/ccde9ea1-200d-4017-98be-affc41460bae" target="_blank">AapoKaapo Aim Trainer V4</a> on Halo Waypoint.</li>
+                <li>Register to the leaderboard with your Microsoft/Xbox account.</li>
+                <li>Bookmark the official game mode: <a href="https://www.halowaypoint.com/halo-infinite/ugc/modes/ccde9ea1-200d-4017-98be-affc41460bae" target="_blank" rel="noopener noreferrer">AapoKaapo Aim Trainer V4</a> on Halo Waypoint.</li>
                 <li>Launch <strong>Halo Infinite</strong> and navigate to the <strong>Custom Games</strong> menu.</li>
                 <li>Select <strong>Create Custom Game</strong>.</li>
-                <li>Select your bookmarked <strong>AapoKaapo Aim Trainer V4</strong> as the gamemode.</li>
-                <li>Select <a href="https://www.halowaypoint.com/halo-infinite/ugc/maps/309253f8-7a75-48ff-83e1-e7fb3db2ac47" target="_blank">Live Fire - Ranked</a> as the map.</li>
-                <li>Start the game and race to 100 kills!</li>
+                <li>Select your bookmarked <strong>AapoKaapo Aim Trainer V4</strong> as the game mode.</li>
+                <li>Select <a href="https://www.halowaypoint.com/halo-infinite/ugc/maps/309253f8-7a75-48ff-83e1-e7fb3db2ac47" target="_blank" rel="noopener noreferrer">Live Fire - Ranked</a> as the map.</li>
+                <li>Start the game and race to 100 kills.</li>
             </ol>
-            <div class="auto-track-note">
-                <strong>✅ Automatic Tracking:</strong> As long as you have registered your Gamertag using the button above, your times will be automatically fetched and included in this leaderboard. You do not need to manually upload anything!
+            <div class="note auto">
+                <strong>Automatic tracking:</strong> Once your Gamertag is registered, eligible times are fetched automatically and included on the leaderboard. No manual upload is required.
             </div>
-            <div class="shared-games-note">
-                <strong>⚠️ Share Match History:</strong> Set Match History Privacy under Game Settings > Accesibility to <strong>Share</strong> or your time won't appear on the leaderboard.
+            <div class="note warning">
+                <strong>Share Match History:</strong> Set Match History Privacy under Game Settings &gt; Accessibility to <strong>Share</strong>, otherwise your time cannot appear on the leaderboard.
             </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-links">
+            <a href="https://x.com/spaaki" target="_blank" rel="noopener noreferrer">AapoKaapo on X</a>
+            <a href="https://github.com/aapokaapo/aapokaapo-aim-trainer" target="_blank" rel="noopener noreferrer">Project on GitHub</a>
+            <a href="https://halofin.land" target="_blank" rel="noopener noreferrer">Halo Finland</a>
         </div>
-    </div>
-    <div class="footer">
-        <a href="https://x.com/spaaki" target="_blank" rel="noopener noreferrer" style="margin: 2px; padding: 5px; top: 10px; left: 10px; z-index: 9999; width: 60px; height: 24px; color: #ffffff; text-decoration: none; border-radius: 4px; font-family: sans-serif; font-size: 10px; font-weight: bold; text-align: center; line-height: 24px; overflow: hidden;">  AapoKaapo on X
-        </a>
-        <a href="https://github.com/aapokaapo/aapokaapo-aim-trainer" target="_blank" rel="noopener noreferrer" style="margin: 2px; padding: 5px; top: 10px; left: 10px; z-index: 9999; width: 60px; height: 24px; color: #ffffff; text-decoration: none; border-radius: 4px; font-family: sans-serif; font-size: 10px; font-weight: bold; text-align: center; line-height: 24px; overflow: hidden;">  This project on GitHub
-        </a>
-    </div>
-    
+    </footer>
+
     <script>
-        /**
-         * Parse an ISO-8601 string and return a Date object, treating strings
-         * without an explicit timezone designator as UTC (not local time).
-         * This prevents a common bug where naive datetime strings from the
-         * backend are misinterpreted as local time by the browser.
-         */
         function parseUTCDate(isoString) {
             if (!isoString) return null;
-            // Already has a timezone designator (ends with Z or ±HH:MM)
             if (isoString.endsWith('Z') || /[+-]\d{2}:\d{2}$/.test(isoString)) {
                 return new Date(isoString);
             }
-            // No timezone info → assume UTC
             return new Date(isoString + 'Z');
         }
 
-        /**
-         * Format an ISO-8601 UTC string as a local date + time using the
-         * client's browser locale and timezone.
-         */
         function formatLocalDateTime(isoString) {
             const d = parseUTCDate(isoString);
             if (!d || Number.isNaN(d.getTime())) return '';
@@ -261,67 +117,65 @@
             }).format(d);
         }
 
-        // Fetch and build the leaderboard on page load
+        function escapeHTML(value) {
+            return String(value ?? '').replace(/[&<>'"]/g, char => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                "'": '&#39;',
+                '"': '&quot;'
+            })[char]);
+        }
+
         async function loadLeaderboard() {
             try {
                 const response = await fetch('/api/leaderboard');
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
                 const data = await response.json();
-                
                 const tbody = document.getElementById('leaderboardBody');
-                tbody.innerHTML = ''; // Clear loading text
-                
+                tbody.innerHTML = '';
+
                 if (data.length === 0) {
-                    tbody.innerHTML = '<tr><td colspan="4" style="text-align: center;">No times recorded yet.</td></tr>';
+                    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--muted);">No times recorded yet.</td></tr>';
                     return;
                 }
 
                 data.forEach(entry => {
                     const row = document.createElement('tr');
-                    
-                    // Add special CSS classes for top 3
-                    let rankStyle = '';
-                    if (entry.rank === 1) rankStyle = 'class="rank-1"';
-                    else if (entry.rank === 2) rankStyle = 'class="rank-2"';
-                    else if (entry.rank === 3) rankStyle = 'class="rank-3"';
+                    let rankClass = '';
+                    if (entry.rank === 1) rankClass = ' rank-1';
+                    else if (entry.rank === 2) rankClass = ' rank-2';
+                    else if (entry.rank === 3) rankClass = ' rank-3';
 
-                    // Format played_at as client-local date and time
                     const date = formatLocalDateTime(entry.played_at);
-
                     row.innerHTML = `
-                        <td ${rankStyle}>#${entry.rank}</td>
-                        <td style="font-weight: bold;">${entry.gamertag}</td>
-                        <td>${entry.duration}</td>
-                        <td>${date}</td>
+                        <td><span class="rank-cell${rankClass}">#${escapeHTML(entry.rank)}</span></td>
+                        <td style="font-weight:700;">${escapeHTML(entry.gamertag)}</td>
+                        <td>${escapeHTML(entry.duration)}</td>
+                        <td>${escapeHTML(date)}</td>
                     `;
                     tbody.appendChild(row);
                 });
             } catch (error) {
-                document.getElementById('leaderboardBody').innerHTML = 
-                    '<tr><td colspan="4" style="text-align: center; color: red;">Failed to load leaderboard.</td></tr>';
+                document.getElementById('leaderboardBody').innerHTML =
+                    '<tr><td colspan="4" style="text-align:center;color:var(--danger);">Failed to load leaderboard.</td></tr>';
             }
         }
 
-        // Live Search Filter Function
         function filterTable() {
-            const input = document.getElementById("searchInput").value.toUpperCase();
-            const table = document.getElementById("leaderboardTable");
-            const tr = table.getElementsByTagName("tr");
+            const input = document.getElementById('searchInput').value.toUpperCase();
+            const table = document.getElementById('leaderboardTable');
+            const rows = table.getElementsByTagName('tr');
 
-            // Loop through all table rows, hide those that don't match the search query
-            for (let i = 1; i < tr.length; i++) { // Start at 1 to skip the header row
-                const tdGamertag = tr[i].getElementsByTagName("td")[1];
-                if (tdGamertag) {
-                    const txtValue = tdGamertag.textContent || tdGamertag.innerText;
-                    if (txtValue.toUpperCase().indexOf(input) > -1) {
-                        tr[i].style.display = "";
-                    } else {
-                        tr[i].style.display = "none";
-                    }
-                }       
+            for (let i = 1; i < rows.length; i++) {
+                const gamertagCell = rows[i].getElementsByTagName('td')[1];
+                if (gamertagCell) {
+                    const text = gamertagCell.textContent || gamertagCell.innerText;
+                    rows[i].style.display = text.toUpperCase().includes(input) ? '' : 'none';
+                }
             }
         }
 
-        // Show flash message from query params (?added=Gamertag or ?error=...)
         function showFlash() {
             const params = new URLSearchParams(window.location.search);
             const flash = document.getElementById('flash');
@@ -340,7 +194,6 @@
                 flash.textContent = `✖ ${msgs[params.get('error')] || 'An unexpected error occurred.'}`;
                 flash.className = 'flash error';
             }
-            // Remove query params from URL bar without reloading
             if (params.has('added') || params.has('error')) {
                 window.history.replaceState({}, '', '/');
             }
@@ -352,7 +205,6 @@
                 const data = await response.json();
                 const statusEl = document.getElementById('lastUpdated');
                 if (data.last_update) {
-                    // Convert UTC timestamp to the client's local date and time
                     statusEl.textContent = `Last updated: ${formatLocalDateTime(data.last_update)}`;
                 } else {
                     statusEl.textContent = 'Last updated: Pending first cycle...';
@@ -361,12 +213,11 @@
                 console.error('Failed to fetch status:', error);
             }
         }
-        
-        // Update your window.onload to include the new function
-        window.onload = function () { 
-            showFlash(); 
-            loadLeaderboard(); 
-            loadStatus(); // Added this
+
+        window.onload = function () {
+            showFlash();
+            loadLeaderboard();
+            loadStatus();
         };
     </script>
 </body>
